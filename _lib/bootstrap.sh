@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bootstrap.sh — Prepara un entorno nuevo para las skills de skills-bank.
 # Instala herramientas base y las de cada perfil de skill.
-# Uso: ./_lib/bootstrap.sh [--perfil revisar-codigo|mikrotik|correo|nube|web|video|todo] [--dry-run]
+# Uso: ./_lib/bootstrap.sh [--perfil revisar-codigo|mikrotik|correo|nube|web|video|depurar|pruebas|git|docker|todo] [--dry-run]
 # No instala secretos ni configura cuentas. Solo herramientas del sistema.
 
 set -euo pipefail
@@ -24,8 +24,12 @@ Perfiles:
   mikrotik         ansible
   correo           docker, swaks, dnsutils, openssl
   nube             docker, restic, certbot
-  web              node, npx
   video            ffmpeg, auto-editor
+  depurar          gdb, strace, valgrind, ltrace
+  pruebas          pytest, npx (vitest, playwright)
+  git              gitleaks, pre-commit, gh, git-lfs, git-filter-repo
+  docker           docker, hadolint, trivy, dive
+  web              node, npx (web-rendimiento-accesibilidad y desarrollo-web)
   todo             todos los perfiles
   --dry-run        Muestra los comandos sin ejecutarlos
 EOF
@@ -118,6 +122,24 @@ ensure_pipx_tool() {
   fi
 }
 
+ensure_linux_tool() {
+  local bin="$1" pkg="$2"
+  if have "$bin"; then return; fi
+  case "$PM" in
+    apt|dnf|pacman) install_pkg "$pkg" ;;
+    *) echo "Falta $bin. Instálalo a mano ($pkg)." ;;
+  esac
+}
+
+ensure_docker() {
+  have docker && return 0
+  case "$PM" in
+    apt) install_pkg docker.io ;;
+    dnf|pacman|brew) install_pkg docker ;;
+    *) echo "Falta docker." ;;
+  esac
+}
+
 perfil_revisar_codigo() {
   # Herramientas por binario; las de Go y Python se instalan sin root.
   if ! have gitleaks; then
@@ -194,10 +216,16 @@ perfil_nube() {
 }
 
 perfil_web() {
+  # Sirve para web-rendimiento-accesibilidad y para desarrollo-web.
   if ! have node; then
     echo "Falta node. Instala Node 20+ y luego: npx playwright --version (opcional)."
   else
     echo "Node OK: $(node --version)"
+  fi
+  if ! have npx; then
+    echo "Falta npx. Se instala con node."
+  else
+    echo "Opcional: npx playwright install chromium para ver la página."
   fi
 }
 
@@ -214,6 +242,57 @@ perfil_video() {
   echo "whisper.cpp: clónalo y compílalo desde https://github.com/ggml-org/whisper.cpp"
 }
 
+perfil_depurar() {
+  ensure_linux_tool gdb gdb
+  ensure_linux_tool strace strace
+  ensure_linux_tool valgrind valgrind
+  ensure_linux_tool ltrace ltrace
+  echo "Opcional: pdb viene con Python, node --inspect con Node y Playwright con el perfil web."
+}
+
+perfil_pruebas() {
+  ensure_pipx_tool pytest pytest
+  if ! have npx; then
+    echo "Falta npx (vitest, jest, playwright). Instala node o usa el perfil web."
+  else
+    echo "Opcional: npx playwright install chromium para pruebas de navegador."
+  fi
+}
+
+perfil_git() {
+  if ! have gitleaks; then
+    if have brew; then install_pkg gitleaks
+    else echo "Falta gitleaks. Instálalo a mano: https://github.com/gitleaks/gitleaks/releases"; fi
+  fi
+  ensure_pipx_tool pre-commit pre-commit
+  ensure_pipx_tool git-filter-repo git-filter-repo
+  if ! have gh; then
+    case "$PM" in
+      apt|dnf|brew) install_pkg gh ;;
+      pacman) install_pkg github-cli ;;
+      *) echo "Falta gh. Instálalo a mano: https://cli.github.com" ;;
+    esac
+  fi
+  ensure_linux_tool git-lfs git-lfs
+  if ! have git-lfs && have brew; then install_pkg git-lfs; fi
+}
+
+perfil_docker() {
+  ensure_docker
+  if ! have hadolint; then
+    if have brew; then install_pkg hadolint
+    else echo "Falta hadolint. Instálalo a mano: https://github.com/hadolint/hadolint/releases"; fi
+  fi
+  if ! have trivy; then
+    if have brew; then install_pkg trivy
+    else echo "Falta trivy. Instálalo a mano: https://github.com/aquasecurity/trivy/releases"; fi
+  fi
+  if ! have dive; then
+    if have brew; then install_pkg dive
+    else echo "Falta dive. Instálalo a mano: https://github.com/wagoodman/dive/releases"; fi
+  fi
+}
+
 case "$PERFIL" in
   base) ensure_base ;;
   revisar-codigo) ensure_base; perfil_revisar_codigo ;;
@@ -222,6 +301,10 @@ case "$PERFIL" in
   nube) ensure_base; perfil_nube ;;
   web) ensure_base; perfil_web ;;
   video) ensure_base; perfil_video ;;
+  depurar) ensure_base; perfil_depurar ;;
+  pruebas) ensure_base; perfil_pruebas ;;
+  git) ensure_base; perfil_git ;;
+  docker) ensure_base; perfil_docker ;;
   todo)
     ensure_base
     perfil_revisar_codigo
@@ -230,6 +313,10 @@ case "$PERFIL" in
     perfil_nube
     perfil_web
     perfil_video
+    perfil_depurar
+    perfil_pruebas
+    perfil_git
+    perfil_docker
     ;;
   *) echo "Perfil desconocido: $PERFIL. Usa --help." >&2; exit 2 ;;
 esac

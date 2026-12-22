@@ -45,11 +45,30 @@ Prepara un entorno nuevo. Instala herramientas del sistema y de Python/Go. No in
 ./_lib/bootstrap.sh --perfil nube
 ./_lib/bootstrap.sh --perfil web
 ./_lib/bootstrap.sh --perfil video
+./_lib/bootstrap.sh --perfil depurar
+./_lib/bootstrap.sh --perfil pruebas
+./_lib/bootstrap.sh --perfil git
+./_lib/bootstrap.sh --perfil docker
 ./_lib/bootstrap.sh --perfil todo
 
 # ver los comandos sin ejecutarlos
 ./_lib/bootstrap.sh --perfil revisar-codigo --dry-run
 ```
+
+Perfiles disponibles:
+
+| Perfil | Skill | Qué instala |
+|---|---|---|
+| `revisar-codigo` | revisar-codigo | gitleaks, trufflehog, trivy, semgrep, ruff, pre-commit |
+| `mikrotik` | mikrotik-routeros | ansible, docker |
+| `correo` | correo-linux | docker, swaks, dig, openssl |
+| `nube` | nube-servidor-linux | docker, restic, certbot |
+| `web` | web-rendimiento-accesibilidad y desarrollo-web | node, npx |
+| `video` | video | ffmpeg, auto-editor |
+| `depurar` | depurar-fallos | gdb, strace, valgrind, ltrace |
+| `pruebas` | pruebas-codigo | pytest, npx (vitest, playwright) |
+| `git` | git-flujo | gitleaks, pre-commit, gh, git-lfs, git-filter-repo |
+| `docker` | docker-contenedores | docker, hadolint, trivy, dive |
 
 Detecta el gestor de paquetes: apt, dnf, pacman o brew. Usa `sudo` si no eres root.
 

@@ -12,6 +12,7 @@ skills/
 _lib/
   bootstrap.sh        instala herramientas por perfil
   doctor.sh           comprueba herramientas y formato de las skills
+  install-skills.py   instala en tu cuenta las skills de skills/*/SKILL.md
 ```
 
 ## Índice de skills
@@ -80,6 +81,20 @@ Comprueba que tienes las herramientas y que cada `SKILL.md` tiene `name` y `desc
 ./_lib/doctor.sh                  # todo
 ./_lib/doctor.sh --skill video    # una sola skill
 ```
+
+## Instalar las skills en tu cuenta
+
+`_lib/install-skills.py` lee `skills/*/SKILL.md`, lo compara con las skills de tu cuenta de Freebuff y envía las nuevas o cambiadas. No borra las skills que no estén en el repo ni cambia su estado o carpeta.
+
+Necesita un token de tu cuenta. Lo toma de `FREEBUFF_TOKEN` o del `authToken` de `~/.config/manicode/credentials.json` (o `$FREEBUFF_CONFIG_DIR/credentials.json`) si la CLI de Freebuff guarda la sesión en el archivo. Si la sesión está en el llavero del sistema, exporta `FREEBUFF_TOKEN` a mano.
+
+```bash
+./_lib/install-skills.py --dry-run          # ver qué cambiaría
+./_lib/install-skills.py                    # instalar todas
+./_lib/install-skills.py --skill video      # instalar solo una
+```
+
+No guardes el token en el repo ni en el historial de la terminal.
 
 ## Aviso de seguridad
 

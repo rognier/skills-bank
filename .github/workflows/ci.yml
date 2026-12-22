@@ -28,6 +28,9 @@ jobs:
       - name: ShellCheck
         run: shellcheck _lib/*.sh
 
+      - name: Sintaxis Python
+        run: python3 -m py_compile _lib/install-skills.py
+
       - name: Instalar gitleaks
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.1

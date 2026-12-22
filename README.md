@@ -24,6 +24,11 @@ _lib/
 | [nube-servidor-linux](skills/nube-servidor-linux/SKILL.md) | "monta/arregla la nube", hardening, backup, TLS | Nextcloud, hardening Linux, certbot/acme.sh, restic, uptime-kuma, S3 |
 | [web-rendimiento-accesibilidad](skills/web-rendimiento-accesibilidad/SKILL.md) | "analiza mi web y dame una versión mejorada" | Lighthouse, axe-core, WCAG, shadcn/ui, Tailwind, Motion |
 | [video](skills/video/SKILL.md) | "prepara el vídeo para redes", subtítulos, compresión | FFmpeg, auto-editor, whisper.cpp, stable-ts, Remotion, MoviePy, LosslessCut, OBS, Postiz |
+| [depurar-fallos](skills/depurar-fallos/SKILL.md) | "no funciona", "da error", "por qué falla" | Reproducir, leer el rastro, `git bisect`, corrección mínima y verificación |
+| [pruebas-codigo](skills/pruebas-codigo/SKILL.md) | "añade tests", "comprueba que funciona" | pytest, vitest, Playwright, casos límite, reproducir el bug antes de corregir |
+| [git-flujo](skills/git-flujo/SKILL.md) | "prepara un commit", "sube esto", "abre un PR" | Ramas, commits pequeños, `gitleaks`, conflictos, PR, sin `--force` |
+| [docker-contenedores](skills/docker-contenedores/SKILL.md) | "monta esto en Docker", "arregla el compose" | Multi-etapa, healthchecks, secretos fuera del repo, `hadolint`, `trivy` |
+| [desarrollo-web](skills/desarrollo-web/SKILL.md) | "haz una web", "añade una página" | Interfaz mínima con el stack del proyecto, validación, build y vista previa |
 
 ## Uso de `_lib/bootstrap.sh`
 

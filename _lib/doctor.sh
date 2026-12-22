@@ -89,6 +89,43 @@ check opcional whisper-cli "transcripción local (whisper.cpp)"
 check opcional auto-editor "quitar silencios"
 
 echo
+echo "== depurar-fallos =="
+check opcional gdb         "inspeccionar estado en C y Python"
+check opcional strace      "ver llamadas al sistema"
+check opcional valgrind    "fugas y errores de memoria"
+check opcional ltrace      "ver llamadas a librerías"
+check opcional node        "node --inspect"
+
+echo
+echo "== pruebas-codigo =="
+check opcional pytest      "pruebas unitarias en Python"
+check opcional npx         "vitest, jest y playwright"
+check opcional playwright  "pruebas de navegador"
+check opcional go          "go test"
+
+echo
+echo "== git-flujo =="
+check opcional gitleaks    "secretos antes de commit"
+check opcional pre-commit  "chequeos antes de commit"
+check opcional gh          "PR, issues y releases"
+check opcional git-lfs     "archivos grandes"
+check opcional git-filter-repo "limpiar historial tras un secreto"
+
+echo
+echo "== docker-contenedores =="
+check opcional docker      "construir y arrancar contenedores"
+check opcional hadolint    "buenas prácticas en Dockerfile"
+check opcional trivy       "CVEs y secretos en la imagen"
+check opcional dive        "ver capas y tamaño de la imagen"
+
+echo
+echo "== desarrollo-web =="
+check opcional node        "build y servidor de desarrollo"
+check opcional npx         "vite y playwright"
+check opcional tsc         "typecheck"
+check opcional eslint      "lint"
+
+echo
 echo "== Skills =="
 if [ ! -d "$SKILLS_DIR" ]; then
   echo "  [FALTA] no existe $SKILLS_DIR"

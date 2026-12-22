@@ -1,2 +1,63 @@
 # skills-bank
-skills
+
+Skills para el asistente y scripts de apoyo. Punto de entrada: [github.com/rognier/refs](https://github.com/rognier/refs).
+
+Repo público. Nada de secretos, claves, tokens ni IPs reales.
+
+## Estructura
+
+```
+skills/
+  <nombre>/SKILL.md   skill con encabezado name y description
+_lib/
+  bootstrap.sh        instala herramientas por perfil
+  doctor.sh           comprueba herramientas y formato de las skills
+```
+
+## Índice de skills
+
+| Skill | Cuándo usarla | Qué cubre |
+|---|---|---|
+| [revisar-codigo](skills/revisar-codigo/SKILL.md) | "revisa este repo", "audita la seguridad" | Secretos (gitleaks, trufflehog), CVEs (trivy), bugs (semgrep, ruff), duplicado (jscpd), dependencias (renovate) |
+| [mikrotik-routeros](skills/mikrotik-routeros/SKILL.md) | "revisa mi configuración del MikroTik", cambios de firewall o VPN | RouterOS 7, exports `.rsc` saneados, laboratorio CHR/GNS3, hardening |
+| [correo-linux](skills/correo-linux/SKILL.md) | "monta/arregla el correo", TLS o entregabilidad | mailcow, docker-mailserver, Mailu, mail-in-a-box, Stalwart; DNS, DKIM, DMARC, PTR |
+| [nube-servidor-linux](skills/nube-servidor-linux/SKILL.md) | "monta/arregla la nube", hardening, backup, TLS | Nextcloud, hardening Linux, certbot/acme.sh, restic, uptime-kuma, S3 |
+| [web-rendimiento-accesibilidad](skills/web-rendimiento-accesibilidad/SKILL.md) | "analiza mi web y dame una versión mejorada" | Lighthouse, axe-core, WCAG, shadcn/ui, Tailwind, Motion |
+| [video](skills/video/SKILL.md) | "prepara el vídeo para redes", subtítulos, compresión | FFmpeg, auto-editor, whisper.cpp, stable-ts, Remotion, MoviePy, LosslessCut, OBS, Postiz |
+
+## Uso de `_lib/bootstrap.sh`
+
+Prepara un entorno nuevo. Instala herramientas del sistema y de Python/Go. No instala secretos ni configura cuentas.
+
+```bash
+# herramientas base (git, curl, jq, python3)
+./_lib/bootstrap.sh
+
+# un perfil concreto
+./_lib/bootstrap.sh --perfil revisar-codigo
+./_lib/bootstrap.sh --perfil mikrotik
+./_lib/bootstrap.sh --perfil correo
+./_lib/bootstrap.sh --perfil nube
+./_lib/bootstrap.sh --perfil web
+./_lib/bootstrap.sh --perfil video
+./_lib/bootstrap.sh --perfil todo
+
+# ver los comandos sin ejecutarlos
+./_lib/bootstrap.sh --perfil revisar-codigo --dry-run
+```
+
+Detecta el gestor de paquetes: apt, dnf, pacman o brew. Usa `sudo` si no eres root.
+
+## Uso de `_lib/doctor.sh`
+
+Comprueba que tienes las herramientas y que cada `SKILL.md` tiene `name` y `description`. Devuelve código 1 si falta algo obligatorio.
+
+```bash
+./_lib/doctor.sh                  # todo
+./_lib/doctor.sh --skill video    # una sola skill
+```
+
+## Aviso de seguridad
+
+Antes de cada commit: `gitleaks detect --source . -v`.
+Si se filtra un secreto: rotar la clave primero y luego limpiar el historial con `git filter-repo`.

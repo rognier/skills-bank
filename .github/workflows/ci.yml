@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sintaxis bash
+        run: |
+          for f in _lib/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: ShellCheck
+        run: shellcheck _lib/*.sh
+
+      - name: Instalar gitleaks
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Gitleaks
+        run: gitleaks detect --source . -v
+
+      - name: Bootstrap (dry-run, perfil todo)
+        run: ./_lib/bootstrap.sh --perfil todo --dry-run
+
+      - name: Doctor
+        run: ./_lib/doctor.sh

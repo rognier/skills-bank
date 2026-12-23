@@ -31,6 +31,9 @@ jobs:
       - name: Sintaxis Python
         run: python3 -m py_compile _lib/install-skills.py
 
+      - name: Pruebas Python
+        run: python3 -m unittest discover -s _lib/tests -v
+
       - name: Instalar gitleaks
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.1

@@ -7,9 +7,11 @@ Lee cada SKILL.md, lo compara con las skills que ya hay en la cuenta y envía
 las nuevas o cambiadas. No borra las skills de la cuenta que no estén en el repo
 ni cambia su estado (enabled) o su carpeta.
 
-Token: variable FREEBUFF_TOKEN, o el authToken del perfil "default" de
-~/.config/manicode/credentials.json (o $FREEBUFF_CONFIG_DIR/credentials.json)
-si la CLI de Freebuff tiene la sesión en el archivo.
+Token: variable FREEBUFF_TOKEN o FB_TOKEN, el authToken del perfil "default"
+de ~/.config/manicode/credentials.json (o $FREEBUFF_CONFIG_DIR/credentials.json)
+si la CLI de Freebuff tiene la sesión en el archivo, o el llavero del sistema
+(Windows Credential Manager, Keychain de macOS, libsecret en Linux) cuando la
+CLI guarda ahí la sesión con tokenStore "keychain".
 
 Salida: 0 si todo está bien, 1 si hay error, 2 si la opción es mala.
 """
@@ -19,6 +21,7 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -107,10 +110,90 @@ def load_local_skills(selected):
     return skills
 
 
+def read_windows_keychain(target):
+    """Lee una credencial genérica de Windows Credential Manager."""
+    import ctypes
+    from ctypes import wintypes
+
+    class FILETIME(ctypes.Structure):
+        _fields_ = [("dwLowDateTime", wintypes.DWORD),
+                    ("dwHighDateTime", wintypes.DWORD)]
+
+    class CREDENTIALW(ctypes.Structure):
+        _fields_ = [
+            ("Flags", wintypes.DWORD),
+            ("Type", wintypes.DWORD),
+            ("TargetName", wintypes.LPWSTR),
+            ("Comment", wintypes.LPWSTR),
+            ("LastWritten", FILETIME),
+            ("CredentialBlobSize", wintypes.DWORD),
+            ("CredentialBlob", ctypes.POINTER(ctypes.c_char)),
+            ("Persist", wintypes.DWORD),
+            ("AttributeCount", wintypes.DWORD),
+            ("Attributes", ctypes.c_void_p),
+            ("TargetAlias", wintypes.LPWSTR),
+            ("UserName", wintypes.LPWSTR),
+        ]
+
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+    cred_read = advapi32.CredReadW
+    cred_read.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                          ctypes.POINTER(ctypes.POINTER(CREDENTIALW))]
+    cred_read.restype = wintypes.BOOL
+    cred_free = advapi32.CredFree
+    cred_free.argtypes = [ctypes.c_void_p]
+    cred_free.restype = None
+
+    pointer = ctypes.POINTER(CREDENTIALW)()
+    CRED_TYPE_GENERIC = 1
+    if not cred_read(target, CRED_TYPE_GENERIC, 0, ctypes.byref(pointer)):
+        return None
+    try:
+        cred = pointer.contents
+        blob = ctypes.string_at(cred.CredentialBlob, cred.CredentialBlobSize)
+        return blob.decode("utf-8", "replace").strip() or None
+    finally:
+        cred_free(pointer)
+
+
+def run_secret_command(command):
+    try:
+        result = subprocess.run(command, capture_output=True, text=True,
+                                timeout=8, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def read_keychain_token(credentials):
+    """Lee el token que la CLI de Freebuff guarda en el llavero del sistema."""
+    path = str(credentials)
+    if sys.platform == "win32":
+        return read_windows_keychain("freebuff-cli/" + path)
+    if sys.platform == "darwin":
+        return run_secret_command([
+            "security", "find-generic-password",
+            "-s", "freebuff-cli", "-a", path, "-w",
+        ])
+    if sys.platform.startswith("linux"):
+        token = run_secret_command([
+            "secret-tool", "lookup", "service", "freebuff-cli", "name", path,
+        ])
+        if token:
+            return token
+        return run_secret_command([
+            "secret-tool", "lookup", "service", "freebuff-cli", "username", path,
+        ])
+    return None
+
+
 def get_token():
-    env_token = os.environ.get("FREEBUFF_TOKEN", "").strip()
-    if env_token:
-        return env_token
+    for variable in ("FREEBUFF_TOKEN", "FB_TOKEN"):
+        env_token = os.environ.get(variable, "").strip()
+        if env_token:
+            return env_token
     config_dir = os.environ.get("FREEBUFF_CONFIG_DIR")
     base = Path(config_dir) if config_dir else Path.home() / ".config" / "manicode"
     credentials = base / "credentials.json"
@@ -125,14 +208,18 @@ def get_token():
             if isinstance(token, str) and token.strip():
                 return token.strip()
             if profile.get("tokenStore") == "keychain":
+                token = read_keychain_token(credentials)
+                if token:
+                    return token
                 fail(
                     "La sesión de Freebuff CLI está en el llavero del sistema y este "
-                    "script no puede leerla.\n"
-                    "Exporta FREEBUFF_TOKEN con el token de la cuenta y vuelve a intentarlo."
+                    "script no pudo leerla.\n"
+                    "Exporta FREEBUFF_TOKEN o FB_TOKEN con el token de la cuenta y "
+                    "vuelve a intentarlo."
                 )
     fail(
         "No hay token de Freebuff.\n"
-        "Exporta FREEBUFF_TOKEN o inicia sesión con la CLI de Freebuff."
+        "Exporta FREEBUFF_TOKEN o FB_TOKEN o inicia sesión con la CLI de Freebuff."
     )
 
 

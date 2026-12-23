@@ -11,6 +11,8 @@ description: Monta o arregla un servidor de correo en Linux. Elige entre mailcow
 - Piezas rotas: SPF, DKIM, DMARC, PTR, TLS o correo que cae en spam.
 - Hay que escribir o revisar el `compose.yaml` de correo.
 
+Ejemplo: "Tengo un VPS con Ubuntu 24.04 y el dominio example.com. Monta docker-mailserver con SPF, DKIM, DMARC y PTR."
+
 ## Reglas de seguridad
 
 - Sin contraseñas, tokens ni claves en el repo. Usa `.env.example` y deja los valores reales en `.env` local.

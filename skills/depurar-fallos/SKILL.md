@@ -11,6 +11,8 @@ description: Depura un fallo de forma sistemática. Reproduce el error, lee el r
 - El usuario pide arreglar un bug o entender un comportamiento raro.
 - Un cambio rompió algo que antes funcionaba.
 
+Ejemplo: "El test test_login falla solo en CI. Encuentra la causa y arréglalo."
+
 ## Reglas
 
 - Primero reproduce el fallo. Si no puedes reproducirlo, dilo.

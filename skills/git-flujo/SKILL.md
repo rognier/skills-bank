@@ -11,6 +11,8 @@ description: Trabaja con Git y GitHub sin romper el historial. Crea ramas, commi
 - Hay un conflicto de fusión o un historial que hay que ordenar.
 - Hay que revisar un diff o preparar un PR.
 
+Ejemplo: "Prepara un commit con estos cambios y revisa antes que no haya secretos."
+
 ## Reglas
 
 - No hagas `git push`, `reset --hard`, `deploy` ni cambios de producción sin que el usuario lo pida.

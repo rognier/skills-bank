@@ -11,6 +11,8 @@ description: Construye o cambia una web o app pequeña. Monta la interfaz, el bu
 - Hay que añadir una vista, un formulario o una ruta a un proyecto existente.
 - Hay que conectar la interfaz con una API o un backend mínimo.
 
+Ejemplo: "Añade a la app una página /ajustes con un formulario que guarde el nombre en la API."
+
 ## Reglas
 
 - Edita los archivos existentes antes de crear nuevos. Respeta el stack y la estructura del proyecto.

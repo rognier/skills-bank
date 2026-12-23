@@ -11,6 +11,8 @@ description: Construye y revisa contenedores con Docker y Compose. Genera Docker
 - Un contenedor no arranca, no tiene salud o es demasiado grande.
 - Hay que revisar redes, permisos, volúmenes y seguridad de una imagen.
 
+Ejemplo: "Empaqueta esta API de FastAPI en Docker con healthcheck y un compose para ella y PostgreSQL."
+
 ## Reglas
 
 - Imagen base fijada por versión o digest. No uses `latest` en producción.
@@ -18,7 +20,7 @@ description: Construye y revisa contenedores con Docker y Compose. Genera Docker
 - Usuario sin privilegios. No montes el socket de Docker salvo que el usuario lo acepte.
 - Nunca metas secretos en `ARG`, `ENV`, en el Dockerfile ni en el compose versionado. Usa `.env` fuera del repo o Docker secrets.
 - Puertos internos con `expose`. Publica en `127.0.0.1` o detrás de proxy si no hace falta exposición pública.
-- Fija volúmenes con nombre por defecto. Indica rutas de datos y de backup.
+- Usa volúmenes con nombre para los datos. Indica rutas de datos y de backup.
 - Comprueba: build, arranque, healthcheck y logs. No digas que funciona sin verlo.
 
 ## Pasos

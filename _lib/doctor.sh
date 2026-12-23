@@ -160,7 +160,7 @@ else
       MISSING=$((MISSING + 1))
       continue
     fi
-    if ! head -1 "$file" | grep -qx -- '---'; then
+    if ! grep -qx -- '---' < <(head -1 "$file"); then
       echo "  [MAL]   $name: SKILL.md no empieza por ---"
       MISSING=$((MISSING + 1))
       continue

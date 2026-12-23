@@ -11,6 +11,8 @@ description: Revisa un repositorio o un cambio de código. Busca secretos filtra
 - Antes de hacer público un repo o de desplegar.
 - El usuario pide una auditoría de seguridad o de calidad.
 
+Ejemplo: "Revisa este repo antes de hacerlo público y dime si hay secretos o CVEs graves."
+
 ## Reglas de seguridad
 
 - Los repos de `rognier` son públicos. Antes de cada commit, ejecuta `gitleaks detect --source . -v`.

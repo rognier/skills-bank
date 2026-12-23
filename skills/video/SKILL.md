@@ -1,6 +1,6 @@
 ---
 name: video
-description: Prepara y procesa vídeo para redes sociales. Recorta a 9:16, quita silencios, transcribe en local, genera subtítulos con buenos tiempos, comprime por plataforma y edita por script. Usa FFmpeg, auto-editor, whisper.cpp, stable-ts, Remotion, MoviePy, LosslessCut, OBS y Postiz.
+description: Prepara y procesa vídeo para redes sociales. Recorta a 9:16, quita silencios, transcribe en local, genera subtítulos con buenos tiempos, comprime por plataforma y edita por script. Usa FFmpeg, whisper.cpp, auto-editor, Remotion y Postiz.
 ---
 
 # Vídeo
@@ -11,6 +11,8 @@ description: Prepara y procesa vídeo para redes sociales. Recorta a 9:16, quita
 - Hay que quitar silencios, transcribir o generar subtítulos.
 - Hay que crear vídeo con datos o editar por script.
 - Hay que grabar pantalla o programar publicaciones.
+
+Ejemplo: "Convierte este vídeo horizontal en un clip 9:16 con subtítulos en español y comprímelo para Reels."
 
 ## Reglas
 

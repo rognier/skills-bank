@@ -12,6 +12,8 @@ description: Monta o endurece un servidor Linux y servicios autoalojados. Cubre 
 - Hay que definir TLS, backups o monitorización.
 - El usuario pide "monta la nube", "arregla la nube" o un plan de backup.
 
+Ejemplo: "Endurece este servidor Ubuntu, configura TLS con certbot y un backup cifrado con restic."
+
 ## Reglas de seguridad
 
 - Sin secretos en el repo. Usa `.env.example`, deja los valores reales fuera.
@@ -30,7 +32,7 @@ description: Monta o endurece un servidor Linux y servicios autoalojados. Cubre 
    - Nextcloud: `nextcloud/server` con nginx o Apache, base de datos y Redis. Revisa `compose.yaml`, volúmenes y permisos.
    - Otros: `awesome-selfhosted/awesome-selfhosted` como catálogo.
 5. **Almacenamiento S3.** `seaweedfs/seaweedfs` o `minio/minio` si se necesita S3 propio.
-6. **Backups.** `restic/restic` con repositorio remoto y cifrado. Define qué se copia, cada cuánto, cuánto se retiene y si el plan de backup está en `backup/restic-plan.md`. Prueba una restauración.
+6. **Backups.** `restic/restic` con repositorio remoto y cifrado. Define qué se copia, cada cuánto y cuánto se retiene. Guarda el plan en `backup/restic-plan.md` y prueba una restauración.
 7. **Monitorización.** `louislam/uptime-kuma` con checks HTTP, TLS y puertos. Define alertas.
 8. **Documentación.** `DESPLIEGUE.md` con pasos, dependencias y rollback.
 

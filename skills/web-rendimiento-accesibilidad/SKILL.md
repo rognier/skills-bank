@@ -11,6 +11,8 @@ description: Analiza una web y propone o construye una versión mejorada. Priori
 - Hay que priorizar rendimiento móvil y accesibilidad.
 - Hay que elegir stack para una landing o un prototipo.
 
+Ejemplo: "Analiza esta landing: pásale Lighthouse en móvil y axe-core, y propón mejoras de accesibilidad."
+
 ## Reglas
 
 - Mide antes de opinar. No afirmes mejoras de rendimiento sin datos de Lighthouse antes y después.

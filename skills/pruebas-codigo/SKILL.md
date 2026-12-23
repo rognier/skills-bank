@@ -11,13 +11,15 @@ description: Escribe y ejecuta pruebas mínimas que cubren un cambio. Usa pytest
 - Un bug necesita una prueba que lo reproduzca antes de corregirlo.
 - Hay que verificar que un cambio no rompe el comportamiento existente.
 
+Ejemplo: "Añade una prueba con pytest que reproduzca este error de división por cero."
+
 ## Reglas
 
 - Sigue el framework y la estructura que ya usa el proyecto. No metas otro runner.
 - Una prueba por comportamiento. Nombre que diga qué falla y en qué caso.
 - Prueba lo mínimo que cubre la lógica cambiada. No persigas porcentaje de cobertura.
 - No uses pruebas contra datos reales ni servicios de pago. Usa dobles o un entorno local.
-- No peques secretos en fixtures ni en salidas.
+- No pongas secretos en fixtures ni en salidas.
 - Si un test falla, corrige la causa. No lo marques como omitido ni quites aserciones para que pase.
 
 ## Pasos

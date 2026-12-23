@@ -13,6 +13,8 @@ _lib/
   bootstrap.sh        instala herramientas por perfil
   doctor.sh           comprueba herramientas y formato de las skills
   install-skills.py   instala en tu cuenta las skills de skills/*/SKILL.md
+  tests/              pruebas de install-skills.py con servidor simulado
+AGENTS.md             reglas del repo para agentes
 ```
 
 ## Índice de skills
@@ -86,7 +88,13 @@ Comprueba que tienes las herramientas y que cada `SKILL.md` tiene `name` y `desc
 
 `_lib/install-skills.py` lee `skills/*/SKILL.md`, lo compara con las skills de tu cuenta de Freebuff y envía las nuevas o cambiadas. No borra las skills que no estén en el repo ni cambia su estado o carpeta.
 
-Necesita un token de tu cuenta. Lo toma de `FREEBUFF_TOKEN` o del `authToken` de `~/.config/manicode/credentials.json` (o `$FREEBUFF_CONFIG_DIR/credentials.json`) si la CLI de Freebuff guarda la sesión en el archivo. Si la sesión está en el llavero del sistema, exporta `FREEBUFF_TOKEN` a mano.
+Necesita un token de tu cuenta. Lo busca en este orden:
+
+1. `FREEBUFF_TOKEN` o `FB_TOKEN` en el entorno.
+2. El `authToken` de `~/.config/manicode/credentials.json` (o `$FREEBUFF_CONFIG_DIR/credentials.json`).
+3. El llavero del sistema, si el archivo dice `"tokenStore": "keychain"`: Windows Credential Manager, Keychain de macOS o libsecret en Linux. La entrada se llama `freebuff-cli/<ruta de credentials.json>`.
+
+**Secretos en Freebuff:** en Settings → Project settings → Secrets, el nombre `FREEBUFF_TOKEN` está reservado y no se puede guardar. Guarda el token como `FB_TOKEN`. El script lo lee y lo usa como `FREEBUFF_TOKEN`. Los secretos guardados llegan a los comandos a partir del mensaje siguiente al guardado.
 
 ```bash
 ./_lib/install-skills.py --dry-run          # ver qué cambiaría
@@ -94,7 +102,15 @@ Necesita un token de tu cuenta. Lo toma de `FREEBUFF_TOKEN` o del `authToken` de
 ./_lib/install-skills.py --skill video      # instalar solo una
 ```
 
-No guardes el token en el repo ni en el historial de la terminal.
+No guardes el token en el repo ni en el historial de la terminal. Borra cualquier archivo temporal donde hayas copiado el token.
+
+## Pruebas
+
+```bash
+python3 -m unittest discover -s _lib/tests -v
+```
+
+Las pruebas usan un servidor HTTP local simulado. No tocan tu cuenta ni necesitan token real.
 
 ## Aviso de seguridad
 
